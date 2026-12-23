@@ -104,7 +104,7 @@ class SAPI5Driver:
 
         # Retrieve and convert language code
         language_attr = attr.GetAttribute("Language")
-        language_code = int(language_attr, 16)
+        language_code = int(language_attr.partition(";")[0], 16)
         primary_sub_code = f"{language_code & 0x3FF}-{(language_code >> 10) & 0x3FF}"
         languages = [lcid_to_locale(primary_sub_code)]
 

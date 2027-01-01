@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import logging
 import sys
 import traceback
 import weakref
 
 from . import driver
+
+logger = logging.getLogger(__name__)
 
 # https://docs.python.org/3/library/sys.html#sys.platform
 # The keys are values of Python sys.platform, the values are tuples of engine names.
@@ -80,7 +83,7 @@ class Engine:
         @param kwargs: Values associated with the event
         @type kwargs: dict
         """
-        for cb in self._connects.get(topic, []):
+        for cb in list(self._connects.get(topic, ())):
             try:
                 cb(**kwargs)
             except Exception:  # noqa: PERF203
@@ -119,8 +122,20 @@ class Engine:
         try:
             arr = self._connects[topic]
         except KeyError:
+            logger.debug(
+                "disconnect() called for topic %r with no registered callbacks",
+                topic,
+            )
             return
-        arr.remove(token["cb"])
+        try:
+            arr.remove(token["cb"])
+        except ValueError:
+            logger.debug(
+                "disconnect() called for callback %r not registered on topic %r",
+                token["cb"],
+                topic,
+            )
+            return
         if len(arr) == 0:
             del self._connects[topic]
 

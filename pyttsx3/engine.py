@@ -80,7 +80,7 @@ class Engine:
         @param kwargs: Values associated with the event
         @type kwargs: dict
         """
-        for cb in self._connects.get(topic, []):
+        for cb in list(self._connects.get(topic, ())):
             try:
                 cb(**kwargs)
             except Exception:  # noqa: PERF203
@@ -120,7 +120,10 @@ class Engine:
             arr = self._connects[topic]
         except KeyError:
             return
-        arr.remove(token["cb"])
+        try:
+            arr.remove(token["cb"])
+        except ValueError:
+            return
         if len(arr) == 0:
             del self._connects[topic]
 

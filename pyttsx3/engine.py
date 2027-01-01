@@ -122,12 +122,19 @@ class Engine:
         try:
             arr = self._connects[topic]
         except KeyError:
-            logger.debug("disconnect() called for topic %r with no registered callbacks", topic)
+            logger.debug(
+                "disconnect() called for topic %r with no registered callbacks",
+                topic,
+            )
             return
         try:
             arr.remove(token["cb"])
         except ValueError:
-            logger.debug("disconnect() called for callback %r not registered on topic %r", token["cb"], topic)
+            logger.debug(
+                "disconnect() called for callback %r not registered on topic %r",
+                token["cb"],
+                topic,
+            )
             return
         if len(arr) == 0:
             del self._connects[topic]

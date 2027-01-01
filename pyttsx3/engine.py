@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import logging
 import sys
 import traceback
 import weakref
 
 from . import driver
+
+logger = logging.getLogger(__name__)
 
 # https://docs.python.org/3/library/sys.html#sys.platform
 # The keys are values of Python sys.platform, the values are tuples of engine names.
@@ -119,10 +122,12 @@ class Engine:
         try:
             arr = self._connects[topic]
         except KeyError:
+            logger.debug("disconnect() called for topic %r with no registered callbacks", topic)
             return
         try:
             arr.remove(token["cb"])
         except ValueError:
+            logger.debug("disconnect() called for callback %r not registered on topic %r", token["cb"], topic)
             return
         if len(arr) == 0:
             del self._connects[topic]
